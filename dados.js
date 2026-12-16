@@ -26,8 +26,7 @@ const DADOS = {
   fotoFinal: "fotos/foto2.jpg",
 
   mensagem:
-    "Você é o amor da minha vida e a pessoa que me faz querer ser melhor a cada novo dia. " +
-    "Obrigada por cada risada, cada abraço e cada momento ao seu lado. Te amo infinitamente!",
+    "Obrigada por mais um ano incrível ao seu lado e que ano, né? Deu tudo certo, eu te amo ainda mais e tenho mais certeza que eu te quero pro resto da minha vida, eu quero sempre aprender a ser alguém melhor pra nós e por nós. Eu te amo infinitamente 💚",
 
   // Fotos com legenda e data (aparecem em "Nossos momentos" e no Wrapped)
   momentos: [
@@ -35,7 +34,7 @@ const DADOS = {
     { foto: "fotos/foto4.jpg", legenda: "Uma viagem especial" },
     { foto: "fotos/foto5.jpg", legenda: "Aquele dia perfeito" },
     { foto: "fotos/foto7.jpg", legenda: "Fizemos o L" },
-    { foto: "fotos/foto6.jpg", legenda: "Primeira Libertadores" },
+    { foto: "fotos/foto6.jpg", legenda: "Primeira Libertadores juntas" },
     { foto: "fotos/foto8.jpg", legenda: "Nossa viagem de inverno" },
     { foto: "fotos/foto9.jpg", legenda: "Niver da Bibi" },
     { foto: "fotos/foto10.jpg", legenda: "Nossa viagem de verão" },

@@ -28,7 +28,12 @@ txt(".desde", `Juntas desde ${inicio.toLocaleDateString("pt-BR", { day: "2-digit
 
 $(".momentos").innerHTML = D.momentos
   .map(m => `<div class="momento"><img src="${m.foto}" alt="">${m.data ? `<b>${m.data}</b>` : ""}<p>${m.legenda}</p></div>`)
-  .join("");
+  .join("") +
+  `<div class="momento"><label class="add-foto">
+     <input type="file" accept="image/*" id="inputFoto" hidden>
+     <img id="fotoEncontro" alt="">
+     <span class="add-foto__txt">＋<br>Adicionar foto</span>
+   </label><p>Nosso próximo encontro</p></div>`;
 /* carrossel: ponto ativo, foto em destaque e troca automática */
 (function () {
   const box = $(".momentos"), itens = $$(".momento", box);
@@ -66,6 +71,31 @@ function contar() {
     .forEach(([id, v]) => ($("#" + id).textContent = Math.max(0, v)));
 }
 contar(); setInterval(contar, 1000);
+
+/* ---------- próximo encontro (último item do carrossel) ---------- */
+(function () {
+  // a foto adicionada fica salva no navegador de quem adicionou
+  const CHAVE = "fotoProximoEncontro";
+  const fotoEl = $("#fotoEncontro"), box = $(".add-foto");
+  const mostra = src => { fotoEl.src = src; box.classList.add("tem"); };
+  try { const salva = localStorage.getItem(CHAVE); if (salva) mostra(salva); } catch (e) {}
+  $("#inputFoto").onchange = e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const im = new Image();
+    im.onload = () => {
+      const r = Math.min(1, 900 / Math.max(im.width, im.height));
+      const c = document.createElement("canvas");
+      c.width = im.width * r; c.height = im.height * r;
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      const src = c.toDataURL("image/jpeg", 0.85);
+      mostra(src);
+      try { localStorage.setItem(CHAVE, src); } catch (e) {}
+      URL.revokeObjectURL(im.src);
+    };
+    im.src = URL.createObjectURL(f);
+  };
+})();
 
 /* ---------- estações (hemisfério sul) ---------- */
 function estacao(dt) {
