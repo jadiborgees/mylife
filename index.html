@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Um presente pra você ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 1. INTRO -->
+<section id="intro" class="tela ativa">
+  <span class="tag">Wrapped</span>
+  <h1><span class="quem"></span> separou um <b>presente</b> especial!</h1>
+  <p>Um momento único feito com carinho para celebrar a jornada de vocês</p>
+  <button id="btnAbrir" class="btn-verde">Ver Presente</button>
+</section>
+
+<!-- 2. PÁGINA PRINCIPAL -->
+<section id="principal" class="tela">
+  <div class="player">
+    <div class="player__topo"><span class="frase-musica"></span></div>
+    <img class="player__capa" alt="">
+    <div class="player__info">
+      <div><h2 class="nome-musica"></h2><p class="artista"></p></div>
+      <span class="check">✓</span>
+    </div>
+    <div class="barra"><div class="barra__fill"></div></div>
+    <div class="tempos"><span id="tAtual">0:00</span><span id="tTotal">0:00</span></div>
+    <div class="controles">
+      <span>⤮</span><span>⏮</span>
+      <button id="btnPlay" class="play">▶</button>
+      <span>⏭</span><span>↻</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Sobre o casal</h3>
+    <img class="foto-casal" alt="">
+    <h2 class="nomes"></h2>
+    <p class="desde"></p>
+    <div class="contador">
+      <div><b id="cAnos">0</b><span>Anos</span></div>
+      <div><b id="cMeses">0</b><span>Meses</span></div>
+      <div><b id="cDias">0</b><span>Dias</span></div>
+      <div><b id="cHoras">0</b><span>Horas</span></div>
+      <div><b id="cMin">0</b><span>Minutos</span></div>
+      <div><b id="cSeg">0</b><span>Segundos</span></div>
+    </div>
+  </div>
+
+  <div class="card card--vermelho">
+    <h3>Mensagem especial</h3>
+    <p class="mensagem"></p>
+    <button id="btnMsg" class="btn-claro">Mostrar Mensagem</button>
+  </div>
+
+  <div class="card">
+    <h3>Nossos momentos</h3>
+    <div class="momentos"></div>
+  </div>
+
+  <button id="btnWrapped" class="btn-verde grande">Ver nosso Wrapped ✨</button>
+  <p class="rodape">feito com 🤍 por <span class="quem"></span></p>
+</section>
+
+<!-- 3. WRAPPED (stories) -->
+<section id="wrapped" class="tela">
+  <div class="barras"></div>
+  <button class="fechar" id="btnFechar">✕</button>
+
+  <div class="story" data-tipo="abertura">
+    <div class="abertura">
+      <h1 class="nomes"></h1>
+      <p>Os momentos que marcaram essa relação</p>
+    </div>
+  </div>
+
+  <div class="story" data-tipo="saudades">
+    <h2 class="titulo-saudades"></h2>
+    <p class="sub texto-saudades"></p>
+    <div class="polaroids"></div>
+  </div>
+
+  <div class="story" data-tipo="ceu">
+    <h2 class="nomes cursiva"></h2>
+    <canvas id="ceu"></canvas>
+    <p class="frase-ceu"></p>
+  </div>
+
+  <div class="story" data-tipo="roleta">
+    <h2 class="titulo-roleta"></h2>
+    <div class="roleta-box">
+      <div class="seta"></div>
+      <canvas id="roleta" width="600" height="600"></canvas>
+      <p id="resultadoRoleta" class="resultado"></p>
+    </div>
+    <button id="btnGirar" class="btn-escuro">Girar</button>
+  </div>
+
+  <div class="story" data-tipo="palavra">
+    <h2>O que mais amo em você?</h2>
+    <p class="sub">Descubra a palavra secreta (<span id="qtdLetras"></span> letras)</p>
+    <div id="grade" class="grade"></div>
+    <button id="btnRevelar" class="btn-revelar">Revelar palavra</button>
+    <div id="vitoria" class="vitoria">
+      <h3 id="tituloVitoria">Parabéns! 🎉</h3>
+      <p class="sub">A palavra era</p>
+      <div id="palavraFinal" class="linha"></div>
+      <p class="cursiva frase-palavra"></p>
+      <button class="btn-verde" data-proximo>Próxima Seção →</button>
+    </div>
+    <div id="teclado" class="teclado"></div>
+  </div>
+
+  <div class="story" data-tipo="final">
+    <span class="tag cinza">WRAPPED DO CASAL</span>
+    <img class="foto-final" alt="">
+    <h2>Nossa Conexão</h2>
+    <p class="nomes-e"></p>
+    <div class="info-box"><p id="estacoes"></p></div>
+    <div class="info-box linha-icone"><span>📅</span><div><small class="titulo-data"></small><b class="data-especial"></b></div></div>
+    <button id="btnCompartilhar" class="btn-verde">Compartilhar ❤️</button>
+    <button id="btnCopiar" class="link">Copiar link do presente</button>
+  </div>
+
+  <div class="toque esq"></div><div class="toque dir"></div>
+</section>
+
+<div id="mini" class="mini">
+  <img alt="">
+  <div class="mini__txt"><b></b><small></small></div>
+  <button id="miniPlay">▶</button>
+  <div class="mini__barra"><i></i></div>
+</div>
+<audio id="audio" preload="metadata" loop></audio>
+<script src="dados.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
