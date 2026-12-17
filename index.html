@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Um presente pra você ❤️</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700;800&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <!-- 1. INTRO -->
 <section id="intro" class="tela ativa">
-  <span class="tag">Wrapped</span>
+  <span class="tag">Spotilove</span>
   <h1><span class="quem"></span> separou um <b>presente</b> especial!</h1>
   <p>Um momento único feito com carinho para celebrar a jornada de vocês</p>
   <button id="btnAbrir" class="btn-verde">Ver Presente</button>
@@ -57,12 +57,16 @@
     <button id="btnMsg" class="btn-claro">Mostrar Mensagem</button>
   </div>
 
-  <div class="card">
-    <h3>Nossos momentos</h3>
-    <div class="momentos"></div>
-  </div>
+  <div hidden><div class="momentos"></div></div>
 
-  <button id="btnWrapped" class="btn-verde grande">Ver nosso Wrapped ✨</button>
+  <div class="retro">
+    <div class="retro__topo"><span>● <b class="nomes-e"></b></span><span id="retroCap"></span></div>
+    <h2 class="retro__titulo">RETROSPECTIVA<br><big>2026</big></h2>
+    <div class="retro__faixa"><div class="retro__trilho" id="retroFaixa"></div></div>
+    <div class="vinil"><div class="vinil__disco"><img class="vinil__foto" alt=""></div></div>
+    <p class="retro__txt">O ano de vocês em minutos, música e surpresas.</p>
+    <button id="btnWrapped" class="retro__btn"><i>▶</i>Abrir retrospectiva</button>
+  </div>
   <p class="rodape">feito com 🤍 por <span class="quem"></span></p>
   <div class="espaco-mini"></div>
 </section>
@@ -73,9 +77,46 @@
   <button class="fechar" id="btnFechar">✕</button>
 
   <div class="story" data-tipo="abertura">
+    <div class="coracoes" id="coracoes"></div>
     <div class="abertura">
-      <h1 class="nomes"></h1>
-      <p>Os momentos que marcaram essa relação</p>
+      <span class="ab__kicker">SPOTILOVE · RETROSPECTIVA 2026</span>
+      <div class="ab__foto"><img class="ab__img" alt=""><span class="ab__coracao">♥</span></div>
+      <h1 class="ab__nomes"><span class="ab__n1"></span><em>&</em><span class="ab__n2"></span></h1>
+      <div class="ondas"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="ab__sub cursiva">Os momentos que marcaram essa relação</p>
+    </div>
+  </div>
+
+  <div class="story" data-tipo="quiz">
+    <div class="quiz">
+      <span class="quiz__kicker">PERGUNTA RÁPIDA</span>
+      <h2 class="quiz__titulo" id="quizTitulo">EM QUE DIA<br>TUDO<br><em>COMEÇOU?</em></h2>
+      <div class="ingressos" id="ingressos"></div>
+      <p class="quiz__dica" id="quizDica">TOQUE NO INGRESSO CERTO</p>
+      <p class="quiz__resp" id="quizResp"></p>
+      <button class="btn-verde quiz__prox" data-proximo>Próxima →</button>
+    </div>
+  </div>
+
+  <div class="story" data-tipo="numeros">
+    <div class="num">
+      <span class="num__kicker">EM NÚMEROS</span>
+      <h2 class="num__titulo">O amor de vocês, traduzido em números</h2>
+      <div class="faixa"><div class="faixa__trilho" id="faixa1"></div></div>
+      <div class="num__lista" id="numLista"></div>
+      <div class="faixa"><div class="faixa__trilho volta" id="faixa2"></div></div>
+      <div class="estrela"></div>
+      <p class="num__nota cursiva">É sim, a gente fez as contas</p>
+    </div>
+  </div>
+
+  <div class="story" data-tipo="jornada">
+    <div class="jor">
+      <span class="num__kicker" id="jorQtd"></span>
+      <h2 class="jor__titulo">NOSSA<br>JORNADA <em>EM 2026</em></h2>
+      <div class="baralho" id="baralho"></div>
+      <button class="btn-verde jor__prox" data-proximo>Próxima →</button>
+      <p class="jor__dica"><span>⌃</span>DESLIZE PARA CIMA</p>
     </div>
   </div>
 
@@ -117,14 +158,18 @@
   </div>
 
   <div class="story" data-tipo="final">
-    <span class="tag cinza">WRAPPED DO CASAL</span>
-    <img class="foto-final" alt="">
-    <h2>Nossa Conexão</h2>
-    <p class="nomes-e"></p>
-    <div class="info-box"><p id="estacoes"></p></div>
-    <div class="info-box linha-icone"><span>📅</span><div><small class="titulo-data"></small><b class="data-especial"></b></div></div>
-    <button id="btnCompartilhar" class="btn-verde">Compartilhar ❤️</button>
-    <button id="btnCopiar" class="link">Copiar link do presente</button>
+    <div class="coracoes fin__cor" id="coracoesFinal"></div>
+    <span class="fin__kicker">RETROSPECTIVA DO CASAL</span>
+    <div class="fin__disco"><div class="vinil__disco"><img class="foto-final vinil__foto" alt=""></div></div>
+    <h2 class="fin__titulo">NOSSA<br><em>CONEXÃO</em></h2>
+    <p class="fin__nomes nomes-e"></p>
+    <div class="tocando"><div class="ondas"><i></i><i></i><i></i><i></i><i></i></div><div><small>TOCANDO AGORA</small><b id="finMusica"></b></div></div>
+    <div class="fin__cards">
+      <div class="fin__card"><small>ESTAÇÃO</small><p id="estacoes"></p></div>
+      <div class="fin__card fin__card--ingresso"><small class="titulo-data"></small><b class="data-especial"></b><span>♥ 2 ENTRADAS</span></div>
+    </div>
+    <button id="btnCompartilhar" class="retro__btn fin__btn"><i>♥</i>Compartilhar</button>
+    <button id="btnCopiar" class="link fin__link">Copiar link do presente</button>
   </div>
 
   <div class="toque esq"></div><div class="toque dir"></div>

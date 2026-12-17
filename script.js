@@ -54,7 +54,7 @@ $(".momentos").innerHTML = D.momentos
   box.addEventListener("touchstart", reinicia, { passive: true });
   marca(0); reinicia();
 })();
-$(".polaroids").innerHTML = D.momentos.map(m => `<img src="${m.foto}" alt="">`).join("");
+$(".polaroids").innerHTML = (D.saudades.fotos || D.momentos.map(m => m.foto)).map(f => `<img src="${f}" alt="">`).join("");
 
 /* ---------- contador ---------- */
 function contar() {
@@ -187,8 +187,8 @@ $("#btnMsg").onclick = e => {
 
 /* ---------- wrapped (stories) ---------- */
 const stories = $$(".story");
-const DURACAO = { abertura: 5000, saudades: 9000, ceu: 9000 };
-const INTERATIVO = ["roleta", "palavra", "final"];
+const DURACAO = { abertura: 5000, numeros: 9000, saudades: ((D.saudades.fotos || D.momentos).length) * 2200 + 600, ceu: 9000 };
+const INTERATIVO = ["quiz", "jornada", "roleta", "palavra", "final"];
 $(".barras").innerHTML = stories.map(() => "<i></i>").join("");
 const barras = $$(".barras i");
 let atual = 0, raf, tInicio;
@@ -200,9 +200,12 @@ function abrirStory(i) {
   stories.forEach((s, k) => s.classList.toggle("ativa", k === i));
   barras.forEach((b, k) => b.style.setProperty("--p", k < i ? "100%" : "0%"));
   const tipo = stories[i].dataset.tipo;
-  $("#wrapped").toggleAttribute("data-interativo", ["palavra", "final"].includes(tipo));
+  $("#wrapped").toggleAttribute("data-interativo", ["quiz", "jornada", "palavra", "final"].includes(tipo));
   cancelAnimationFrame(raf);
   if (tipo === "saudades") iniciarPolaroids();
+  if (tipo === "numeros") iniciarNumeros();
+  trocaMusica(tipo === "final");
+  if (tipo === "quiz") { const ig = $("#ingressos"); ig.classList.remove("entra"); void ig.offsetWidth; ig.classList.add("entra"); }
   if (tipo === "ceu") iniciarCeu();
   if (INTERATIVO.includes(tipo)) return barras[i].style.setProperty("--p", "100%");
   tInicio = performance.now();
@@ -214,11 +217,150 @@ function abrirStory(i) {
   };
   raf = requestAnimationFrame(passo);
 }
+/* card retrospectiva */
+(function () {
+  const ini = new Date(D.juntosDesde), ag = new Date();
+  let a = ag.getFullYear() - ini.getFullYear(), m = ag.getMonth() - ini.getMonth(), d = ag.getDate() - ini.getDate();
+  if (d < 0) { m--; d += new Date(ag.getFullYear(), ag.getMonth(), 0).getDate(); }
+  if (m < 0) { a--; m += 12; }
+  const min = Math.floor((ag - ini) / 60000).toLocaleString("pt-BR");
+  const txt = `✦ ${a} ANOS, ${m} MESES E ${d} DIAS ✦ ${min} MINUTOS JUNTAS `;
+  $("#retroFaixa").textContent = txt.repeat(6);
+  $("#retroCap").textContent = `${stories.length} CAPÍTULOS`;
+  $(".vinil__foto").src = D.fotoCasal;
+})();
 $("#btnWrapped").onclick = () => { mostrar("wrapped"); abrirStory(0); };
-$("#btnFechar").onclick = () => { cancelAnimationFrame(raf); mostrar("principal"); };
+$("#btnFechar").onclick = () => { trocaMusica(false); cancelAnimationFrame(raf); mostrar("principal"); };
 $(".toque.dir").onclick = () => abrirStory(atual + 1);
 $(".toque.esq").onclick = () => abrirStory(atual - 1);
 $$("[data-proximo]").forEach(b => (b.onclick = () => abrirStory(atual + 1)));
+
+/* troca de música na tela final */
+let musicaAtual = "principal";
+function trocaMusica(final) {
+  const mf = D.musicaFinal;
+  if (!mf || !ctrl || !usaSpotify) return;
+  const quer = final ? "final" : "principal";
+  if (quer === musicaAtual) return;
+  musicaAtual = quer;
+  const m = final ? mf : { spotify: D.musica.spotify, nome: D.musica.nome, artista: D.musica.artista };
+  ctrl.loadUri(`spotify:track:${m.spotify}`);
+  ctrl.play(); jaTocou = true;
+  $(".mini b").textContent = m.nome; $(".mini small").textContent = m.artista;
+}
+if (D.musicaFinal) $("#finMusica").textContent = `${D.musicaFinal.nome} · ${D.musicaFinal.artista}`;
+$("#coracoesFinal").innerHTML = Array.from({ length: 22 }, () =>
+  `<i style="left:${Math.random() * 100}%;animation-delay:${(Math.random() * 6).toFixed(1)}s;animation-duration:${(5 + Math.random() * 4).toFixed(1)}s;font-size:${(10 + Math.random() * 18).toFixed(0)}px;opacity:${(0.2 + Math.random() * 0.5).toFixed(2)}">♥</i>`).join("");
+
+/* abertura do wrapped */
+txt(".ab__n1", D.quemFez); txt(".ab__n2", D.nomeDela);
+img(".ab__img", D.fotoCasal);
+$("#coracoes").innerHTML = Array.from({ length: 18 }, () =>
+  `<i style="left:${Math.random() * 100}%;animation-delay:${(Math.random() * 6).toFixed(1)}s;animation-duration:${(5 + Math.random() * 4).toFixed(1)}s;font-size:${(10 + Math.random() * 18).toFixed(0)}px;opacity:${(0.25 + Math.random() * 0.5).toFixed(2)}">♥</i>`).join("");
+
+/* quiz dos ingressos */
+(function () {
+  const MESES = ["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"];
+  const DIAS = ["DOMINGO","SEGUNDA","TERÇA","QUARTA","QUINTA","SEXTA","SÁBADO"];
+  const certa = new Date(D.juntosDesde);
+  const datas = [certa, ...(D.datasErradas || []).map(d => new Date(d + "T12:00:00"))];
+  // embaralha mantendo a certa em posição aleatória
+  const ordem = datas.map((d, i) => ({ d, certa: i === 0 })).sort(() => Math.random() - 0.5);
+  const estilos = ["vermelho", "creme", "rosa"];
+  const box = $("#ingressos");
+  box.innerHTML = ordem.map((o, i) => `
+    <button class="ingresso ${estilos[i % 3]}" data-certa="${o.certa}" style="--r:${[-2, 1.5, -1][i % 3]}deg">
+      <div class="ingresso__main">
+        <div class="ingresso__topo"><span>ESTREIA · ${D.quemFez.toUpperCase()} & ${D.nomeDela.toUpperCase()}</span><span>Nº ${1000 + Math.floor(Math.random() * 8999)}</span></div>
+        <div class="ingresso__data"><b>${o.d.getDate()}</b><div><strong>${MESES[o.d.getMonth()]}</strong><small>${DIAS[o.d.getDay()]} · ${o.d.getFullYear()}</small></div></div>
+      </div>
+      <div class="ingresso__canhoto"><i>♥</i><b>2</b><small>ENTRADAS</small></div>
+      <span class="carimbo">É ESSE!</span>
+      <span class="carimbo carimbo--nao">NÃO FOI ESSE</span>
+    </button>`).join("");
+  $$(".ingresso", box).forEach((b, i) => {
+    b.style.setProperty("--i", i);
+    // inclina o ingresso seguindo o dedo/mouse
+    b.addEventListener("pointermove", e => {
+      if (box.classList.contains("fim")) return;
+      const r = b.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      b.style.setProperty("--tx", `${(-y * 14).toFixed(1)}deg`);
+      b.style.setProperty("--ty", `${(x * 18).toFixed(1)}deg`);
+      b.style.setProperty("--brilho", `${(x + 0.5) * 100}%`);
+      b.classList.add("mexendo");
+    });
+    b.addEventListener("pointerleave", () => { b.classList.remove("mexendo"); b.style.setProperty("--tx", "0deg"); b.style.setProperty("--ty", "0deg"); });
+  });
+  $$(".ingresso", box).forEach(b => (b.onclick = () => {
+    if (box.classList.contains("fim")) return;
+    if (b.dataset.certa !== "true") {
+      b.classList.remove("erro"); void b.offsetWidth; b.classList.add("erro", "errado");
+      navigator.vibrate?.(120);
+      return;
+    }
+    navigator.vibrate?.([40, 40, 80]);
+    box.classList.add("fim");
+    b.classList.add("certo");
+    $("#quizTitulo").innerHTML = "ACERTOU<br>EM <em>CHEIO.</em>";
+    $("#quizDica").style.display = "none";
+    const txt = certa.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+    $("#quizResp").innerHTML = `Foi em <b>${txt}</b>. O dia em que tudo mudou.`;
+    $(".quiz").classList.add("acertou");
+  }));
+})();
+
+/* amor em números */
+function iniciarNumeros() {
+  const dias = Math.floor((new Date() - new Date(D.juntosDesde)) / 86400000);
+  const itens = [
+    [dias, "dias lado a lado"],
+    [Math.floor(dias / 7), "fins de semana"],
+    [Math.floor(dias / 29.53), "luas cheias"],
+    [Math.floor(dias / 91.31), "estações do ano"],
+  ];
+  const fmtN = n => n.toLocaleString("pt-BR");
+  const faixa = itens.map(i => fmtN(i[0])).join("  ");
+  $("#faixa1").textContent = $("#faixa2").textContent = (faixa + "  ").repeat(4);
+  $("#numLista").innerHTML = itens.map(([n, t], k) => `<div class="num__linha" style="--d:${k * 0.35}s"><b data-n="${n}">0</b><span>${t}</span></div>`).join("");
+  $$("#numLista b").forEach((b, k) => {
+    const alvo = +b.dataset.n, t0 = performance.now() + k * 350, dur = 1400;
+    const passo = t => {
+      const p = Math.min(1, Math.max(0, (t - t0) / dur));
+      b.textContent = fmtN(Math.round(alvo * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  });
+}
+
+/* nossa jornada: baralho de fotos */
+(function () {
+  const lista = D.momentos;
+  $("#jorQtd").textContent = `${lista.length} MOMENTOS`;
+  const bar = $("#baralho");
+  bar.innerHTML = lista.map((m, i) => `
+    <div class="carta" style="--z:${lista.length - i};--r:${[-4, 3, -2, 5, -3, 2][i % 6]}deg">
+      <img src="${m.foto}" alt=""><p>${m.legenda}</p>
+    </div>`).join("");
+  let cartas = $$(".carta", bar), vistas = 0, y0 = null;
+  const arruma = () => cartas.forEach((c, i) => {
+    c.style.zIndex = cartas.length - i;
+    c.style.visibility = i > 4 ? "hidden" : "visible";
+    c.style.transform = i === 0 ? "rotate(0deg)" : `rotate(var(--r)) translate(${Math.min(i, 3) * 6}px, ${Math.min(i, 3) * -6}px) scale(${1 - Math.min(i, 3) * 0.03})`;
+    c.classList.toggle("topo", i === 0);
+  });
+  const proxima = () => {
+    const c = cartas.shift();
+    c.classList.add("sai");
+    setTimeout(() => { c.classList.remove("sai"); cartas.push(c); arruma(); }, 450);
+    if (++vistas >= lista.length) $(".jor").classList.add("viu");
+  };
+  arruma();
+  bar.addEventListener("click", proxima);
+  bar.addEventListener("touchstart", e => (y0 = e.touches[0].clientY), { passive: true });
+  bar.addEventListener("touchend", e => { if (y0 !== null && y0 - e.changedTouches[0].clientY > 40) { e.preventDefault(); proxima(); } y0 = null; });
+})();
 
 /* polaroids */
 let polTimer;
@@ -234,7 +376,7 @@ function iniciarPolaroids() {
     k = (k + 1) % fotos.length;
   };
   troca();
-  polTimer = setInterval(troca, Math.max(1500, 9000 / fotos.length));
+  polTimer = setInterval(troca, 2200);
 }
 
 /* céu estrelado com constelação */
@@ -243,8 +385,16 @@ function iniciarCeu() {
   const dpr = devicePixelRatio || 1;
   c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr;
   const W = c.width, H = c.height;
-  const estrelas = Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 * dpr, f: Math.random() * 6 }));
-  const pontos = Array.from({ length: 9 }, (_, i) => ({ x: W * (0.15 + 0.7 * Math.random()), y: H * (0.15 + 0.08 * i) }));
+  // sempre o mesmo céu: estrelas com sorteio fixo e constelação em forma de coração
+  let semente = 30092022;
+  const rnd = () => ((semente = (semente * 16807) % 2147483647) / 2147483647);
+  const estrelas = Array.from({ length: 140 }, () => ({ x: rnd() * W, y: rnd() * H, r: rnd() * 1.4 * dpr, f: rnd() * 6 }));
+  const esc = Math.min(W, H) * 0.028, cx = W / 2, cy = H * 0.45;
+  const pontos = [];
+  for (let k = 0; k <= 12; k++) {
+    const t = Math.PI * 2 * (k / 12);
+    pontos.push({ x: cx + esc * 16 * Math.pow(Math.sin(t), 3), y: cy - esc * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) });
+  }
   const frase = $(".frase-ceu");
   frase.classList.remove("on");
   setTimeout(() => frase.classList.add("on"), 2500);
@@ -299,7 +449,7 @@ function iniciarCeu() {
     setTimeout(() => {
       girando = false; $("#btnGirar").textContent = "Girar de novo";
       $("#resultadoRoleta").innerHTML = D.roleta.voucher
-        ? `<span class="v-tag">🎟️ VOUCHER</span><b>${D.roleta.voucher}</b><small>${D.roleta.mensagem}</small><em>válido para: ${D.nomeDela} ❤️</em>`
+        ? `<span class="v-tag">🎟️ VOUCHER</span><b>${D.roleta.voucher}</b>${D.roleta.mensagem ? `<small>${D.roleta.mensagem}</small>` : ""}<em>válido para: ${D.nomeDela} ❤️</em>`
         : D.roleta.mensagem || `Hoje vamos: ${op[alvo]}! 🎉`;
       $("#resultadoRoleta").classList.add("on");
     }, 4600);
